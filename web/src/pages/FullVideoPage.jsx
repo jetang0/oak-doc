@@ -32,7 +32,7 @@ export default function FullVideoPage() {
         ) : hasError ? (
           <div className="fullvideo-placeholder">
             <strong>{video?.title}</strong>
-            <span>video not found</span>
+            <span>this might be the place where the full documentary will be</span>
           </div>
         ) : null}
       </div>
