@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 
 const API = import.meta.env.VITE_API_URL;
 
-export default function CommentPanel({ clipId }) {
+export default function CommentPanel({ clipId, formOpen = true }) {
   const [comments, setComments] = useState([]);
   const [name, setName] = useState("");
   const [body, setBody] = useState("");
@@ -44,13 +44,16 @@ export default function CommentPanel({ clipId }) {
           <li key={c.id}><strong>{c.display_name}</strong> {c.body}</li>
         ))}
       </ul>
-      <form onSubmit={submit}>
-        <input value={name} onChange={(e) => setName(e.target.value)}
-               placeholder="Display name" maxLength={40} required />
-        <input value={body} onChange={(e) => setBody(e.target.value)}
-               placeholder="Add a comment" maxLength={1000} required />
-        <button type="submit">Post</button>
-      </form>
+      {comments.length === 0 && <p>No comments yet.</p>}
+      {formOpen && (
+        <form onSubmit={submit}>
+          <input value={name} onChange={(e) => setName(e.target.value)}
+                 placeholder="Display name" maxLength={40} required />
+          <input value={body} onChange={(e) => setBody(e.target.value)}
+                 placeholder="Add a comment" maxLength={1000} required />
+          <button type="submit">Post</button>
+        </form>
+      )}
       {error && <p>{error}</p>}
       {token && (
         <div role="dialog">
