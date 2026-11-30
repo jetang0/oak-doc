@@ -37,7 +37,7 @@ grant select, update                 on settings     to api_service;
 grant select on public_comments to api_service;
 
 grant select on owner_comments to owner_role;
--- owner_role intentionally gets NO grant on abuse_events or token_hash.
+-- owner_role intentionally gets NO grant on abuse_events or the comments table.
 
 -- Close Supabase's default exposure so the auto-generated REST API can't bypass FastAPI
 revoke all on all tables    in schema public from anon, authenticated;

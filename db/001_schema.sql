@@ -6,7 +6,7 @@ create table if not exists comments (
   display_name text not null check (char_length(display_name) between 1 and 40),
   body         text not null check (char_length(body) between 1 and 1000),
   created_at   timestamptz not null default now(),
-  token_hash   text not null,
+  owner_tag    text not null check (owner_tag ~ '^[0-9a-f]{64}$'),
   hidden       boolean not null default false
 );
 create index if not exists comments_clip_created_idx
