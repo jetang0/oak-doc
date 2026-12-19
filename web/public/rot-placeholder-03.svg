@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" fill="none">
+  <defs>
+    <linearGradient id="earth" x1="91" x2="1463" y1="0" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#4B2732"/>
+      <stop offset=".42" stop-color="#A44E43"/>
+      <stop offset="1" stop-color="#191A25"/>
+    </linearGradient>
+    <radialGradient id="moon" cx="0" cy="0" r="1" gradientTransform="matrix(407 0 0 407 1092 347)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F1C394" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#F1C394" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ridge" x1="800" x2="800" y1="470" y2="1000" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#52333D"/>
+      <stop offset="1" stop-color="#141720"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#earth)" d="M0 0h1600v1000H0z"/>
+  <path fill="url(#moon)" d="M0 0h1600v1000H0z"/>
+  <circle cx="1096" cy="348" r="118" fill="#F2C89C" fill-opacity=".74"/>
+  <path fill="#6F3C3D" d="m0 621 208-115 182 91 184-164 191 146 179-113 164 117 190-147 302 149v415H0z"/>
+  <path fill="url(#ridge)" d="m0 720 232-88 153 93 227-129 158 115 247-137 166 122 212-93 205 91v306H0z"/>
+  <path stroke="#D18B69" stroke-opacity=".35" stroke-width="5" d="m0 845 222-62 198 61 203-78 179 68 188-71 205 77 208-58 197 56"/>
+  <path fill="#0E1119" fill-opacity=".25" d="M0 0h1600v1000H0z"/>
+</svg>

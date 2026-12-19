@@ -219,5 +219,7 @@ __marimo__/
 !web/src/lib/
 !web/src/lib/seed.js
 
+audit-output/
+
 # Streamlit
 .streamlit/secrets.toml

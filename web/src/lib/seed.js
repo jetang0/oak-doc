@@ -33,6 +33,7 @@ export function getSeed() {
 }
 
 export async function ownerSecret(seed, commentId) {
+  // Node KAT: synthetic key and mixed-case ID yield tag 9e1cdabdd512a682574d07645d47875438808da7bf6601f58a4f2198e7649a50.
   const key = await crypto.subtle.importKey(
     "raw",
     hexToBytes(validateSeed(seed)),

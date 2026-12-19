@@ -24,10 +24,14 @@ export default function CommentPanel({ clipId, formOpen = true }) {
   const comments = commentResult.clipId === clipId ? commentResult.items : EMPTY_COMMENTS;
   const [name, setName] = useState("");
   const [body, setBody] = useState("");
+  const [website, setWebsite] = useState("");
+  const formVisibleAt = useRef(Date.now());
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [mine, setMine] = useState(() => new Set());
   const [deleting, setDeleting] = useState(() => new Set());
+  const [confirmingDeleteId, setConfirmingDeleteId] = useState(null);
+  const [fadingComments, setFadingComments] = useState(() => new Set());
   const [recoveryCode, setRecoveryCode] = useState("");
   const [recoveryInput, setRecoveryInput] = useState("");
   const [importReview, setImportReview] = useState(false);
@@ -35,6 +39,10 @@ export default function CommentPanel({ clipId, formOpen = true }) {
   const loadSequence = useRef(0);
   const [ownershipRevision, setOwnershipRevision] = useState(0);
   const currentClipId = useRef(clipId);
+
+  useEffect(() => {
+    if (formOpen) formVisibleAt.current = Date.now();
+  }, [formOpen]);
 
   useLayoutEffect(() => {
     currentClipId.current = clipId;
@@ -121,8 +129,14 @@ export default function CommentPanel({ clipId, formOpen = true }) {
           display_name: name,
           body,
           owner_tag,
+          website,
+          elapsed_ms: Math.max(0, Date.now() - formVisibleAt.current),
         }),
       });
+      if (res.status === 429) {
+        setError("You're posting too fast. Please wait a minute and try again.");
+        return;
+      }
       if (res.status === 403) {
         setError("Comments are turned off.");
         return;
@@ -163,6 +177,17 @@ export default function CommentPanel({ clipId, formOpen = true }) {
         setError("Could not delete your comment.");
         return;
       }
+      setConfirmingDeleteId(null);
+      setFadingComments((current) => new Set(current).add(id));
+      await new Promise((resolve) => window.setTimeout(resolve, 250));
+      setCommentResult((current) => current.clipId === clipId
+        ? { ...current, items: current.items.filter((comment) => comment.id !== id) }
+        : current);
+      setFadingComments((current) => {
+        const next = new Set(current);
+        next.delete(id);
+        return next;
+      });
       await load();
     } catch {
       setError("Could not delete your comment.");
@@ -212,65 +237,97 @@ export default function CommentPanel({ clipId, formOpen = true }) {
   }
 
   return (
-    <div>
-      <ul>
+    <div className="comment-panel">
+      <div className="comment-list-region">
+        <ul className="comment-list">
         {comments.map((comment) => (
-          <li key={comment.id}>
-            <strong>{comment.display_name}</strong> {comment.body}
-            {mine.has(comment.id) && (
-              <button
-                type="button"
-                disabled={deleting.has(comment.id)}
-                onClick={async () => {
-                  setDeleting((current) => new Set(current).add(comment.id));
-                  await deleteComment(comment.id);
-                  setDeleting((current) => {
-                    const next = new Set(current);
-                    next.delete(comment.id);
-                    return next;
-                  });
-                }}
-              >
-                {deleting.has(comment.id) ? "Deleting..." : "Delete"}
-              </button>
-            )}
+          <li
+            className={`comment-row${fadingComments.has(comment.id) ? " comment-row--fading" : ""}`}
+            key={comment.id}
+          >
+            <span className="comment-avatar" aria-hidden="true">
+              {comment.display_name.trim().charAt(0).toUpperCase() || "?"}
+            </span>
+            <div className="comment-row-content">
+              <p className="comment-message">
+                <strong>{comment.display_name}</strong> {comment.body}
+              </p>
+              {mine.has(comment.id) && (
+                confirmingDeleteId === comment.id ? (
+                  <div className="comment-delete-confirmation" role="group" aria-label="Confirm comment deletion">
+                    <span>Delete this comment?</span>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmingDeleteId(null)}
+                      disabled={deleting.has(comment.id)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      className="comment-delete-confirm"
+                      type="button"
+                      disabled={deleting.has(comment.id)}
+                      onClick={async () => {
+                        setDeleting((current) => new Set(current).add(comment.id));
+                        await deleteComment(comment.id);
+                        setDeleting((current) => {
+                          const next = new Set(current);
+                          next.delete(comment.id);
+                          return next;
+                        });
+                      }}
+                    >
+                      {deleting.has(comment.id) ? "Deleting..." : "Delete"}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    className="comment-delete-button"
+                    type="button"
+                    aria-label={`Delete ${comment.display_name}'s comment`}
+                    onClick={() => setConfirmingDeleteId(comment.id)}
+                  >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M4 7h16M10 11v6m4-6v6M6 7l1 14h10l1-14M9 7V4h6v3" />
+                    </svg>
+                  </button>
+                )
+              )}
+            </div>
           </li>
         ))}
-      </ul>
-      {comments.length === 0 && <p>No comments yet.</p>}
-      {formOpen && (
-        <form onSubmit={submit}>
-          <input value={name} onChange={(e) => setName(e.target.value)}
-                 placeholder="Display name" maxLength={40} required />
-          <input value={body} onChange={(e) => setBody(e.target.value)}
-                 placeholder="Add a comment" maxLength={1000} required />
-          <button type="submit">Post</button>
-        </form>
-      )}
-      {error && <p>{error}</p>}
+        </ul>
+        {comments.length === 0 && <p className="comment-empty">No comments yet.</p>}
+      </div>
+      {error && <p className="comment-error-banner" role="alert">{error}</p>}
       {notice && (
-        <p role="status">
+        <p className="comment-notice-banner" role="status">
           {notice}
           {notice === POST_SUCCESS_NOTICE && (
-            <button type="button" onClick={openRecovery}>
+            <button className="comment-notice-action" type="button" onClick={openRecovery}>
               Back up recovery code
             </button>
           )}
         </p>
       )}
-      <details ref={recoveryDetails}>
-        <summary>Recovery code</summary>
-        <div>
-          <p>Keep this code private; anyone with it can delete all of your comments.</p>
+      <details className="recovery-card" ref={recoveryDetails}>
+        <summary>
+          <strong>Recovery code</strong>
+          <span>Back up or restore access to your comments</span>
+        </summary>
+        <div className="recovery-card-content">
+          <p className="recovery-explanation">
+            Keep this code private; anyone with it can delete all of your comments.
+          </p>
           {recoveryCode ? (
-            <>
+            <div className="recovery-code-row">
               <code>{recoveryCode}</code>
-              <button type="button" onClick={copyRecoveryCode}>Copy code</button>
-            </>
+              <button type="button" onClick={copyRecoveryCode}>Copy</button>
+            </div>
           ) : (
             <button type="button" onClick={showRecoveryCode}>Show recovery code</button>
           )}
-          <label>
+          <label className="recovery-import-label">
             Import a recovery code
             <input
               value={recoveryInput}
@@ -282,7 +339,7 @@ export default function CommentPanel({ clipId, formOpen = true }) {
             />
           </label>
           {importReview ? (
-            <div>
+            <div className="recovery-import-warning">
               <p>
                 This REPLACES this browser&apos;s seed. Anyone with the code can
                 delete all of that person&apos;s comments.
@@ -301,6 +358,40 @@ export default function CommentPanel({ clipId, formOpen = true }) {
           )}
         </div>
       </details>
+      {formOpen && (
+        <form className="comment-composer" onSubmit={submit}>
+          <input
+            className="comment-honeypot"
+            name="website"
+            value={website}
+            onChange={(event) => setWebsite(event.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+          />
+          <input
+            className="comment-name-input"
+            aria-label="Display name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Display name"
+            maxLength={40}
+            required
+          />
+          <input
+            className="comment-body-input"
+            aria-label="Add a comment"
+            value={body}
+            onChange={(e) => setBody(e.target.value)}
+            placeholder="Add a comment"
+            maxLength={1000}
+            required
+          />
+          <button className="comment-post-button" type="submit" disabled={!name.trim() || !body.trim()}>
+            Post
+          </button>
+        </form>
+      )}
     </div>
   );
 }

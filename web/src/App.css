@@ -1,184 +1,308 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
-
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+body.landing-page-active {
+  overflow: hidden;
+  background: #101114;
+  color: #fff;
+  color-scheme: dark;
 }
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
-}
-
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
+body.landing-page-active #root {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  border: 0;
   text-align: left;
+}
 
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
+.rot-landing {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  place-items: center;
+  background: #101114;
+  color: #f5f2eb;
+}
+
+.rot-background {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: #101114;
+}
+
+.rot-background::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(9 10 14 / 28%), rgb(9 10 14 / 10%) 42%, rgb(9 10 14 / 58%)),
+    radial-gradient(ellipse at center, transparent 12%, rgb(9 10 14 / 30%) 100%);
+  content: "";
+}
+
+.rot-background-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  animation: rot-background-slideshow 18s ease-in-out infinite;
+  animation-delay: var(--slide-delay);
+  transform: scale(1.04);
+}
+
+.rot-content {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.rot-title {
+  margin: 0;
+  color: #f5f2eb;
+  font-family: "VT323", var(--mono);
+  font-size: clamp(8rem, min(43vw, 60dvh), 44rem);
+  font-weight: 400;
+  letter-spacing: 0.0303em;
+  line-height: 0.78;
+  text-shadow: 0 4px 38px rgb(0 0 0 / 28%);
+}
+
+.rot-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(30px, 5vw, 58px);
+}
+
+.rot-link {
+  display: inline-flex;
+  min-width: 154px;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 18px;
+  border: 1px solid rgb(255 255 255 / 62%);
+  border-radius: 999px;
+  background: rgb(12 13 16 / 32%);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.rot-link svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.rot-link:hover {
+  transform: translateY(-2px);
+  border-color: #fff;
+  background: rgb(12 13 16 / 58%);
+}
+
+.rot-link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.rot-about-button {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  margin-top: 16px;
+  padding: 10px;
+  border: 1px solid rgb(255 255 255 / 62%);
+  border-radius: 50%;
+  background: rgb(12 13 16 / 48%);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rot-about-button svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.rot-about-button:hover {
+  transform: translateY(-2px);
+  border-color: #fff;
+  background: rgb(12 13 16 / 70%);
+}
+
+.rot-about-button:focus-visible,
+.rot-about-close:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.rot-about-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 76%);
+}
+
+.rot-about-backdrop[hidden] {
+  display: none;
+}
+
+.rot-about-dialog {
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid #66636a;
+  border-radius: 16px;
+  background: #17191e;
+  color: #f5f2eb;
+  box-shadow: 0 20px 70px rgb(0 0 0 / 55%);
+  text-align: left;
+}
+
+.rot-about-dialog:focus {
+  outline: none;
+}
+
+.rot-about-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.rot-about-header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.rot-about-close {
+  min-width: 64px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid #777b83;
+  border-radius: 999px;
+  background: #252830;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rot-about-dialog p {
+  color: #e4e0d9;
+  line-height: 1.55;
+}
+
+@keyframes rot-background-slideshow {
+  0%,
+  28% {
+    opacity: 1;
+    transform: scale(1.04);
   }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
+  36%,
+  94% {
+    opacity: 0;
+    transform: scale(1.1);
   }
+  100% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
 
-  @media (max-width: 1024px) {
+@media (max-width: 760px) {
+  .rot-content {
     flex-direction: column;
+    align-items: center;
     text-align: center;
   }
-}
 
-#docs {
-  border-right: 1px solid var(--border);
+  .rot-title {
+    font-size: clamp(8rem, min(43vw, 60dvh), 18rem);
+  }
 
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
+  .rot-links {
+    flex-direction: row;
+    width: auto;
+    margin-top: clamp(30px, 5vw, 58px);
   }
 }
 
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
+@media (max-width: 420px) {
+  .rot-content {
+    padding-inline: 12px;
   }
 
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
+  .rot-links {
+    gap: 9px;
   }
 
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
+  .rot-link {
+    min-width: 137px;
+    gap: 12px;
+    padding-inline: 14px;
   }
 }
 
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
-  width: 100%;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
+@media (prefers-reduced-motion: reduce) {
+  .rot-background-slide {
+    animation: none;
+    opacity: 0;
+    transform: none;
   }
 
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+  .rot-background-slide:first-child {
+    opacity: 1;
   }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
+
+  .rot-link {
+    transition: none;
+  }
+
+  .rot-about-button {
+    transition: none;
   }
 }
