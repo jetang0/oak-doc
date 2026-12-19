@@ -1,0 +1,308 @@
+body.landing-page-active {
+  overflow: hidden;
+  background: #101114;
+  color: #fff;
+  color-scheme: dark;
+}
+
+body.landing-page-active #root {
+  display: block;
+  width: 100%;
+  max-width: none;
+  min-height: 100dvh;
+  margin: 0;
+  border: 0;
+  text-align: left;
+}
+
+.rot-landing {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+  place-items: center;
+  background: #101114;
+  color: #f5f2eb;
+}
+
+.rot-background {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  background: #101114;
+}
+
+.rot-background::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(9 10 14 / 28%), rgb(9 10 14 / 10%) 42%, rgb(9 10 14 / 58%)),
+    radial-gradient(ellipse at center, transparent 12%, rgb(9 10 14 / 30%) 100%);
+  content: "";
+}
+
+.rot-background-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  animation: rot-background-slideshow 18s ease-in-out infinite;
+  animation-delay: var(--slide-delay);
+  transform: scale(1.04);
+}
+
+.rot-content {
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.rot-title {
+  margin: 0;
+  color: #f5f2eb;
+  font-family: "VT323", var(--mono);
+  font-size: clamp(8rem, min(43vw, 60dvh), 44rem);
+  font-weight: 400;
+  letter-spacing: 0.0303em;
+  line-height: 0.78;
+  text-shadow: 0 4px 38px rgb(0 0 0 / 28%);
+}
+
+.rot-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(30px, 5vw, 58px);
+}
+
+.rot-link {
+  display: inline-flex;
+  min-width: 154px;
+  min-height: 52px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 0 18px;
+  border: 1px solid rgb(255 255 255 / 62%);
+  border-radius: 999px;
+  background: rgb(12 13 16 / 32%);
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+  backdrop-filter: blur(10px);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+}
+
+.rot-link svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.rot-link:hover {
+  transform: translateY(-2px);
+  border-color: #fff;
+  background: rgb(12 13 16 / 58%);
+}
+
+.rot-link:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.rot-about-button {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  margin-top: 16px;
+  padding: 10px;
+  border: 1px solid rgb(255 255 255 / 62%);
+  border-radius: 50%;
+  background: rgb(12 13 16 / 48%);
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rot-about-button svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.rot-about-button:hover {
+  transform: translateY(-2px);
+  border-color: #fff;
+  background: rgb(12 13 16 / 70%);
+}
+
+.rot-about-button:focus-visible,
+.rot-about-close:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+.rot-about-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  box-sizing: border-box;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 76%);
+}
+
+.rot-about-backdrop[hidden] {
+  display: none;
+}
+
+.rot-about-dialog {
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid #66636a;
+  border-radius: 16px;
+  background: #17191e;
+  color: #f5f2eb;
+  box-shadow: 0 20px 70px rgb(0 0 0 / 55%);
+  text-align: left;
+}
+
+.rot-about-dialog:focus {
+  outline: none;
+}
+
+.rot-about-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.rot-about-header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.rot-about-close {
+  min-width: 64px;
+  min-height: 44px;
+  padding: 8px 13px;
+  border: 1px solid #777b83;
+  border-radius: 999px;
+  background: #252830;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rot-about-dialog p {
+  color: #e4e0d9;
+  line-height: 1.55;
+}
+
+@keyframes rot-background-slideshow {
+  0%,
+  28% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  36%,
+  94% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@media (max-width: 760px) {
+  .rot-content {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .rot-title {
+    font-size: clamp(8rem, min(43vw, 60dvh), 18rem);
+  }
+
+  .rot-links {
+    flex-direction: row;
+    width: auto;
+    margin-top: clamp(30px, 5vw, 58px);
+  }
+}
+
+@media (max-width: 420px) {
+  .rot-content {
+    padding-inline: 12px;
+  }
+
+  .rot-links {
+    gap: 9px;
+  }
+
+  .rot-link {
+    min-width: 137px;
+    gap: 12px;
+    padding-inline: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rot-background-slide {
+    animation: none;
+    opacity: 0;
+    transform: none;
+  }
+
+  .rot-background-slide:first-child {
+    opacity: 1;
+  }
+
+  .rot-link {
+    transition: none;
+  }
+
+  .rot-about-button {
+    transition: none;
+  }
+}
