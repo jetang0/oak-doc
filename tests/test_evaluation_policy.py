@@ -72,6 +72,53 @@ def test_api_service_connection_and_public_view_columns():
     assert columns == EXPECTED_PUBLIC_COLUMNS
 
 
+def test_public_reads_work_without_valid_ip_hash_secret():
+    from api.main import app
+
+    previous_secret = os.environ.get("IP_HASH_SECRET")
+    os.environ["IP_HASH_SECRET"] = "short"
+    comment_id = uuid.uuid4()
+    marker = "AUDITMARK-" + uuid.uuid4().hex
+
+    try:
+        with TestClient(app) as client:
+            assert client.get("/health").status_code == 200
+            assert client.get("/clips/eval-audit/comments").status_code == 200
+            post = client.post(
+                "/comments",
+                headers={"X-Forwarded-For": "192.0.2.207"},
+                json={
+                    "id": str(comment_id),
+                    "clip_id": "eval-audit",
+                    "display_name": marker[:40],
+                    "body": marker,
+                    "owner_tag": "a" * 64,
+                },
+            )
+            delete = client.request(
+                "DELETE",
+                "/comments/" + str(uuid.uuid4()),
+                headers={"X-Forwarded-For": "192.0.2.208"},
+                json={"secret": "b" * 64},
+            )
+            assert post.status_code == 503
+            assert delete.status_code == 503
+    finally:
+        if previous_secret is None:
+            os.environ.pop("IP_HASH_SECRET", None)
+        else:
+            os.environ["IP_HASH_SECRET"] = previous_secret
+
+        async def cleanup():
+            conn = await connect("DATABASE_URL")
+            try:
+                await conn.execute("delete from comments where id=$1", comment_id)
+            finally:
+                await conn.close()
+
+        run(cleanup())
+
+
 def test_owner_role_is_denied_base_comments_and_abuse_events():
     async def inspect():
         conn = await connect("DATABASE_URL")
