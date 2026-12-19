@@ -4,7 +4,7 @@ An account-free short-video comment app with seed-derived comment ownership, bui
 
 ## Run locally
 
-Create a root `.env` from `.env.example` and configure the database URLs and `IP_HASH_SECRET` (at least 32 characters). Set `VITE_API_URL` in `web/.env` or the environment where Vite starts.
+Create a root `.env` from `.env.example` and configure the database URLs. `IP_HASH_SECRET` is the server-side salt for rate-limit IP hashes: public reads work without it, but rate-limited comment writes require a value of at least 32 characters. Set `VITE_API_URL` in `web/.env` or the environment where Vite starts.
 
 In one terminal, install the API dependencies and start the API:
 

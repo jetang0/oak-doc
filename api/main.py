@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import logging
 import os
 import uuid
 from contextlib import asynccontextmanager
@@ -18,22 +19,26 @@ try:
     from .ratelimit import (
         client_ip,
         env_int,
+        ip_hash_secret_is_valid,
         ip_hash,
-        validate_startup_config,
     )
 except ImportError:
     import db
     from ratelimit import (
         client_ip,
         env_int,
+        ip_hash_secret_is_valid,
         ip_hash,
-        validate_startup_config,
     )
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    validate_startup_config()
+    if rate_limit_enabled() and not ip_hash_secret_is_valid():
+        logging.getLogger(__name__).warning(
+            "IP_HASH_SECRET is missing or too short; public reads remain available, "
+            "but rate-limited comment writes will return 503."
+        )
     if os.getenv("RATE_LIMIT_ENABLED", "true").lower() not in ("true", "1", "yes"):
         print("WARNING: RATE_LIMIT_ENABLED=false; spam protection is disabled.")
     await db.init_pool()
@@ -78,7 +83,7 @@ def too_many(retry_after: int = 60) -> HTTPException:
 
 def ip_hash_for_request(request: Request) -> Optional[str]:
     raw_ip = client_ip(request)
-    if raw_ip is None:
+    if raw_ip is None or not ip_hash_secret_is_valid():
         return None
     secret = os.environ["IP_HASH_SECRET"]
     return ip_hash(secret, datetime.now(timezone.utc).date(), raw_ip)

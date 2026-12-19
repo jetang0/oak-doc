@@ -51,7 +51,6 @@ def client_ip(request: Request) -> Optional[str]:
     return entries[-hops]
 
 
-def validate_startup_config() -> None:
+def ip_hash_secret_is_valid() -> bool:
     secret = os.getenv("IP_HASH_SECRET", "")
-    if len(secret) < 32:
-        raise RuntimeError("IP_HASH_SECRET is required and must be at least 32 characters")
+    return len(secret) >= 32
