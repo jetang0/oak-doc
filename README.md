@@ -34,8 +34,8 @@ The database policy tests require `DATABASE_URL` and `ADMIN_DATABASE_URL`.
 
 ## Role architecture
 
-<!-- Add the role architecture diagram here. -->
+<img width="657" height="352" alt="architecture" src="https://github.com/user-attachments/assets/85f31d9d-4b80-4f11-9747-a6950db98160" />
 
 ## Seed/capability architecture
 
-<!-- Add the seed/capability architecture diagram here. -->
+<img width="627" height="302" alt="seed_capability" src="https://github.com/user-attachments/assets/d998e610-2f9f-4994-a0f8-5e27062c32b5" />
